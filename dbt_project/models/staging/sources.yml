@@ -1,0 +1,13 @@
+version: 2
+
+sources:
+  - name: raw
+    description: "Raw source tables loaded by ingestion/ingest.py into the DuckDB warehouse."
+    schema: raw
+    tables:
+      - name: raw_customers
+        description: "Customer master data as extracted from the source system."
+      - name: raw_products
+        description: "Product catalogue as extracted from the source system."
+      - name: raw_orders
+        description: "Order transactions as extracted from the source system."

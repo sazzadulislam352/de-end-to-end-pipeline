@@ -1,0 +1,95 @@
+version: 2
+
+models:
+  - name: stg_orders
+    description: "Cleaned order transactions: typed columns, normalised status/channel, computed line total."
+    columns:
+      - name: order_id
+        description: "Primary key of the orders source."
+        tests:
+          - unique
+          - not_null
+      - name: customer_id
+        description: "Foreign key to stg_customers."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_customers')
+                field: customer_id
+      - name: product_id
+        description: "Foreign key to stg_products."
+        tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('stg_products')
+                field: product_id
+      - name: order_date
+        description: "Date the order was placed."
+        tests:
+          - not_null
+      - name: quantity
+        description: "Units ordered; must be positive (also covered by the singular test in tests/)."
+        tests:
+          - not_null
+      - name: unit_price
+        description: "Price charged per unit, after per-order price drift."
+      - name: status
+        description: "Order lifecycle status."
+        tests:
+          - not_null
+          - accepted_values:
+              arguments:
+                values: ["completed", "shipped", "pending", "cancelled", "returned"]
+      - name: channel
+        description: "Sales channel the order came through."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["online", "retail_store", "partner"]
+      - name: line_total
+        description: "quantity * unit_price for this order line."
+
+  - name: stg_customers
+    description: "Cleaned customer master data with a derived full name."
+    columns:
+      - name: customer_id
+        description: "Primary key of the customers source."
+        tests:
+          - unique
+          - not_null
+      - name: email
+        description: "Customer email, lower-cased; unique in the source data."
+        tests:
+          - unique
+          - not_null
+      - name: segment
+        description: "Customer segment."
+        tests:
+          - accepted_values:
+              arguments:
+                values: ["consumer", "small_business", "enterprise"]
+      - name: signup_date
+        description: "Date the customer signed up."
+
+  - name: stg_products
+    description: "Cleaned product catalogue."
+    columns:
+      - name: product_id
+        description: "Primary key of the products source."
+        tests:
+          - unique
+          - not_null
+      - name: product_name
+        description: "Display name of the product."
+        tests:
+          - not_null
+      - name: category
+        description: "Product category."
+        tests:
+          - not_null
+      - name: list_price
+        description: "Catalogue list price in USD."
+        tests:
+          - not_null
