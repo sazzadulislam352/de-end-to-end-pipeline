@@ -1,0 +1,29 @@
+# dbt profiles for this project.
+#
+# LOCAL (default): DuckDB file warehouse created by ingestion/ingest.py.
+# The path is relative to this dbt_project/ directory.
+#
+# BIGQUERY: the same models run on BigQuery by switching the target:
+#     dbt run --target bigquery
+# Only the profile changes — no model SQL changes are needed, because the
+# models use portable SQL and the star schema lands in a `retail` dataset.
+# (Requires `pip install dbt-bigquery` and GCP credentials via
+# GOOGLE_APPLICATION_CREDENTIALS.)
+
+retail_pipeline:
+  target: dev
+  outputs:
+    dev:
+      type: duckdb
+      path: "../data/warehouse.duckdb"
+      schema: analytics
+      threads: 4
+
+    bigquery:
+      type: bigquery
+      method: oauth
+      project: "your-gcp-project-id"        # <- change me
+      dataset: "retail"
+      location: "US"
+      threads: 4
+      timeout_seconds: 300
