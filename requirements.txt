@@ -1,0 +1,9 @@
+# Local (non-Docker) development for the dbt + ingestion parts.
+# Inside Docker, the Airflow image installs these via the Dockerfile.
+dbt-duckdb>=1.8
+duckdb>=1.0
+pandas>=2.0
+
+# Airflow is only needed when running the DAG outside Docker;
+# the docker-compose stack installs it from the base image.
+# apache-airflow>=2.9

@@ -1,0 +1,49 @@
+# Airflow (LocalExecutor) + this project, for local orchestration demos.
+#
+#   docker compose up --build airflow-init   # one-time DB init + admin user
+#   docker compose up -d                     # scheduler + webserver on :8080
+#
+# The project directory is mounted at /opt/airflow/project inside the
+# containers; the DAG in ./dags is picked up from the standard dags folder
+# via the same mount (AIRFLOW__CORE__DAGS_FOLDER points into the project).
+
+x-airflow-common: &airflow-common
+  build: .
+  environment:
+    AIRFLOW__CORE__EXECUTOR: LocalExecutor
+    AIRFLOW__CORE__LOAD_EXAMPLES: "False"
+    AIRFLOW__CORE__DAGS_FOLDER: /opt/airflow/project/dags
+    AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: sqlite:////opt/airflow/airflow.db
+    PROJECT_DIR: /opt/airflow/project
+    _PIP_ADDITIONAL_REQUIREMENTS: ""
+  volumes:
+    - .:/opt/airflow/project
+  user: "${AIRFLOW_UID:-50000}:0"
+
+services:
+  airflow-init:
+    <<: *airflow-common
+    entrypoint: /bin/bash
+    command:
+      - -c
+      - |
+        airflow db init &&
+        airflow users create \
+          --username admin --password admin \
+          --firstname Admin --lastname User \
+          --role Admin --email admin@example.com
+
+  airflow-webserver:
+    <<: *airflow-common
+    command: webserver
+    ports:
+      - "8080:8080"
+    healthcheck:
+      test: ["CMD", "curl", "--fail", "http://localhost:8080/health"]
+      interval: 30s
+      timeout: 10s
+      retries: 5
+
+  airflow-scheduler:
+    <<: *airflow-common
+    command: scheduler
